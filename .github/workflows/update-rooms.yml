@@ -1,0 +1,84 @@
+name: Aktualizacja bazy pokoi
+
+on:
+  schedule:
+    # 00:17 czasu polskiego przez cały rok (czas letni i zimowy obsługuje strefa).
+    - cron: "17 0 * * *"
+      timezone: "Europe/Warsaw"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Tylko pobierz i zwaliduj ranking (bez zapisu i commita)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: update-rooms
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Pobranie rankingu i aktualizacja data/
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      data_sha: ${{ steps.commit.outputs.data_sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements*.txt
+
+      - name: Instalacja zależności
+        run: python -m pip install -r scripts/requirements-dev.txt
+
+      - name: Testy
+        run: python -m pytest scripts/tests
+
+      - name: Pobranie rankingu i walidacja
+        env:
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python scripts/scrape_rooms.py --dry-run
+          else
+            python scripts/scrape_rooms.py
+          fi
+
+      - name: Commit zmienionych danych
+        id: commit
+        if: ${{ !inputs.dry_run && github.ref_type == 'branch' }}
+        run: |
+          git add -- data/rooms.json data/rooms-meta.json
+          if git diff --cached --quiet; then
+            echo "Brak zmian w danych – commit pominięty."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Aktualizacja bazy pokoi $(date -u +%Y-%m-%d)"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          echo "data_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # GITHUB_TOKEN nie wyzwala workflow push, więc publikujemy wskazany nowy commit.
+  deploy:
+    needs: update
+    if: ${{ needs.update.outputs.changed == 'true' }}
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      ref: ${{ needs.update.outputs.data_sha }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output
+dist/
+.wrangler/
+out/
+frontend/public/data/
+
+# Dokumentacja i materiały robocze
+development/
+/LockFinderUI.md
+/docs/SPECIFICATION.md
+
+# Pliki szablonu i konfiguracje testowych wdrożeń
+frontend/public/favicon.svg
+worker/wrangler.local-ui.jsonc
+worker/wrangler.test.jsonc
+
+# Secrets and local env
+.env
+.env.local
+.env.*.local
+.dev.vars
+worker/.dev.vars
+
+# Temporary scraper output
+data/*.tmp
+data/.tmp/
+data/.tmp-*/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

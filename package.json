@@ -1,0 +1,21 @@
+{
+  "name": "lockfinder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LockFinder – escape roomy, w których nikt z grupy jeszcze nie był",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup:rooms": "node scripts/run_python.mjs --setup",
+    "update:rooms": "node scripts/run_python.mjs scripts/scrape_rooms.py",
+    "update:rooms:dry": "node scripts/run_python.mjs scripts/scrape_rooms.py --dry-run",
+    "test:rooms": "node scripts/run_python.mjs -m pytest scripts/tests",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:worker": "npm --prefix worker run dev",
+    "test:worker": "npm --prefix worker test",
+    "test": "npm run test:rooms && npm run test:worker"
+  }
+}

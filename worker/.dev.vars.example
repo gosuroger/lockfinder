@@ -1,0 +1,4 @@
+# Tylko lokalnie. To publiczny klucz testowy Cloudflare, nie klucz produkcyjny.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Wygeneruj losową wartość lokalną; sekret produkcyjny ustaw tylko jako Worker Secret.
+SESSION_SIGNING_KEY=
