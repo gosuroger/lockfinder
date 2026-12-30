@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-29T04:41:34Z",
+  "lastSuccessfulUpdate": "2026-12-30T03:34:13Z",
   "source": "https://lock.me/pl/poland/ranking-escape-room",
   "roomsCount": 650,
   "declaredCount": 650,
@@ -12,7 +12,7 @@
     "duplicatesSkipped": 0
   },
   "missingData": {
-    "rankingPosition": 54,
+    "rankingPosition": 53,
     "city": 0,
     "voivodeship": 15,
     "company": 0,
@@ -21,8 +21,8 @@
     "thumbnailUrl": 0,
     "minPlayers": 0,
     "maxPlayers": 0,
-    "rating": 54,
-    "reviewsCount": 54,
+    "rating": 53,
+    "reviewsCount": 53,
     "inPreparation": 0
   },
   "warnings": []
